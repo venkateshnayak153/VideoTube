@@ -14,7 +14,7 @@ const videoSchema = new mongoose.Schema({
         type : String,
         required : true,
     },
-    desc :{
+    description :{
         type : String,
         required : true
     },
@@ -26,7 +26,7 @@ const videoSchema = new mongoose.Schema({
         type : Number,
         default : 0,
     },
-    published :{
+    isPublished :{
         type : Boolean,
         default :true
     },

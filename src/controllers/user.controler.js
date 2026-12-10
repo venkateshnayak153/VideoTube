@@ -40,12 +40,15 @@ const registerUser = asyncHandler(async (req, res) => {
         throw new ApiError(400, "All fields are required")
     }
 
-    const existedUser = await User.findOne({
-        $or: [
-            { username: username.toLowerCase() },
-            { email: email.toLowerCase() }
-        ]
-    })
+    if (email || username) {
+        const existedUser = await User.findOne({
+            _id: { $ne: req.user._id },
+            $or: [
+                ...(email ? [{ email: email.toLowerCase() }] : []),
+                ...(username ? [{ username: username.toLowerCase() }] : [])
+            ]
+        })
+    }
 
     if (existedUser) {
         throw new ApiError(409, "User or email already exists")
@@ -87,7 +90,7 @@ const registerUser = asyncHandler(async (req, res) => {
         throw new ApiError(500, "Something went wrong while registering the user")
     }
     return res.status(201).json(
-        new ApiResponse(200, createdUser, 'User Registered successfully')
+        new ApiResponse(201, createdUser, 'User Registered successfully')
     )
 })
 
@@ -236,11 +239,11 @@ const changeCurrentuserpassword = asyncHandler(async (req, res) => {
     }
 
     user.password = newPassword;
-    await user.save({validatebeforeSave : false});
-    
+    await user.save({ validateBeforeSave: false });
+
     return res.status(200).json(
         new ApiResponse(200, {}, "Password changed successfully")
-    )  
+    )
 });
 
 const getcurrentUser = asyncHandler(async (req, res) => {
@@ -251,17 +254,17 @@ const getcurrentUser = asyncHandler(async (req, res) => {
 
 const updateAccountdetails = asyncHandler(async (req, res) => {
     const { fullname, email, username } = req.body;
-    if(!fullname && !email && !username){
+    if (!fullname && !email && !username) {
         throw new ApiError(400, "At least one field is required to update")
     }
     const user = await User.findById(req.user?._id);
-    if(!user){
+    if (!user) {
         throw new ApiError(404, "User not found")
     }
-    if(fullname) user.fullname = fullname;
-    if(email) user.email = email;
-    if(username) user.username = username.toLowerCase();
-    await user.save({validatebeforeSave : false});
+    if (fullname) user.fullname = fullname;
+    if (email) user.email = email;
+    if (username) user.username = username.toLowerCase();
+    await user.save({ validateBeforeSave: false });
     return res.status(200).json(
         new ApiResponse(200, { user }, "Account details updated successfully")
     )
