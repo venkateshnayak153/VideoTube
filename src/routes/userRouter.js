@@ -1,5 +1,7 @@
 import { Router } from "express";
 import {
+    getCurrentUser,
+    changeCurrentUserPassword,
     registerUser,
     loginUser,
     logoutUser,
@@ -29,5 +31,9 @@ router.route("/refresh-token").post(refreshAccessToken);
 
 // Secured routes
 router.route("/logout").post(verifyJWT, logoutUser);
-
+router.route("/current-user").get(verifyJWT, getCurrentUser);
+router.route("/change-password").post(verifyJWT, changeCurrentUserPassword);
+router.route("/updateAccountDetails").patch(verifyJWT, updateAccountdetails);
+router.route("/updateProfileImage").patch(verifyJWT, upload.single("avatar"), updateProfileImage);
+router.route("/updateCoverImage").patch(verifyJWT, upload.single("coverImage"), updateCoverImage);
 export default router;
